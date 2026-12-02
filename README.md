@@ -60,6 +60,16 @@ cd frontend
 npm run build
 ```
 
+## Run with Docker
+
+With Docker Compose installed, build and start the frontend and backend together from the repository root:
+
+```sh
+docker compose up --build
+```
+
+Open `http://localhost:5173`. The API is also available at `http://localhost:8080`. Stop the services with `Ctrl+C`, or run `docker compose down` in another terminal.
+
 ## REST API
 
 ### `POST /api/calculate`
@@ -149,5 +159,5 @@ Frontend unit tests and a combined frontend/backend coverage report are not conf
 - Percentage is defined as a percent of the first operand: `a × b / 100`.
 - The API accepts finite floating-point values and rejects division by zero. JSON numbers are represented as Go `float64`; results that overflow to infinity are rejected.
 - CSS is handwritten, with reduced-motion support and responsive layout. No animation or component library is required at runtime.
-- Docker deployment is not included.
+- Docker Compose runs the Go API and Vite frontend as separate containers; Vite forwards API requests to the backend service over the Compose network.
 
