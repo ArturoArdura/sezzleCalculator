@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const keys = [
   { label: "AC", kind: "utility" },
   { label: "+/−", kind: "utility" },
@@ -24,6 +26,38 @@ const keys = [
 ];
 
 function App() {
+  const [display, setDisplay] = useState("0");
+
+  function handleKeyPress(key: string) {
+    if (key === "AC") {
+      setDisplay("0");
+      return;
+    }
+
+    if (key === "+/−") {
+      setDisplay((current) => {
+        if (current === "0") return current;
+        return current.startsWith("-") ? current.slice(1) : `-${current}`;
+      });
+      return;
+    }
+
+    if (key === ".") {
+      setDisplay((current) =>
+        current.includes(".") ? current : `${current}.`,
+      );
+      return;
+    }
+
+    if (!/^\d$/.test(key)) return;
+
+    setDisplay((current) => {
+      if (current === "0") return key;
+      if (current.replace("-", "").length >= 12) return current;
+      return current + key;
+    });
+  }
+
   return (
     <main className="page">
       <section className="calculator" aria-label="Calculadora">
@@ -40,7 +74,7 @@ function App() {
         <section className="calculator__display" aria-label="Pantalla">
           <p className="calculator__expression">¡Listo para calcular!</p>
           <output className="calculator__result" aria-live="polite">
-            0
+            {display}
           </output>
         </section>
 
@@ -51,6 +85,7 @@ function App() {
               key={key.label}
               type="button"
               aria-label={key.label}
+              onClick={() => handleKeyPress(key.label)}
             >
               {key.label}
             </button>
