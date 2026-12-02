@@ -90,16 +90,11 @@ button {
 }
 
 .calculator__mascot {
-  display: grid;
-  width: 54px;
-  height: 54px;
+  display: block;
+  width: 66px;
+  height: 66px;
   flex: 0 0 auto;
-  place-items: center;
-  border: 3px solid var(--ink);
-  border-radius: 18px;
-  background: var(--yellow);
-  box-shadow: 0 4px 0 var(--ink);
-  font-size: 27px;
+  object-fit: contain;
   animation: mascot-float 2.6s ease-in-out infinite;
 }
 

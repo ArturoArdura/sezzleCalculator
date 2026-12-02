@@ -1,4 +1,5 @@
 import { useState } from "react";
+import calculatorMascot from "./assets/calculator-watercolor.png";
 import { calculate, type Operation } from "./services/calculator";
 
 const keys = [
@@ -207,9 +208,12 @@ function App() {
         aria-busy={isCalculating}
       >
         <header className="calculator__header">
-          <span className="calculator__mascot" aria-hidden="true">
-            ✨
-          </span>
+          <img
+            className="calculator__mascot"
+            src={calculatorMascot}
+            alt=""
+            aria-hidden="true"
+          />
           <div>
             <p className="calculator__eyebrow">Una cuenta a la vez</p>
             <h1>Calcubichito</h1>
@@ -217,9 +221,11 @@ function App() {
         </header>
 
         <section className="calculator__display" aria-label="Pantalla">
-          <p className="calculator__expression">{expression}</p>
+          <p className="calculator__expression">
+            {isCalculating ? "Calculando…" : expression}
+          </p>
           <output className="calculator__result" aria-live="polite">
-            {isCalculating ? "Calculando…" : display}
+            {display}
           </output>
           {error && (
             <p className="calculator__error" role="alert">
