@@ -18,6 +18,9 @@ func TestCalculate(t *testing.T) {
 		{name: "subtraction", operation: "subtract", a: 7, b: 4, want: 3},
 		{name: "multiplication", operation: "multiply", a: 3, b: 4, want: 12},
 		{name: "division", operation: "divide", a: 12, b: 4, want: 3},
+		{name: "power", operation: "power", a: 2, b: 3, want: 8},
+		{name: "square root", operation: "sqrt", a: 81, want: 9},
+		{name: "percentage", operation: "percentage", a: 200, b: 15, want: 30},
 	}
 
 	for _, test := range tests {
@@ -45,6 +48,7 @@ func TestCalculateErrors(t *testing.T) {
 		{name: "unknown operation", operation: "modulo", a: 5, b: 2, wantErr: ErrUnknownOperation},
 		{name: "infinite input", operation: "add", a: math.Inf(1), b: 2, wantErr: ErrNonFiniteNumber},
 		{name: "infinite result", operation: "multiply", a: math.MaxFloat64, b: 2, wantErr: ErrNonFiniteNumber},
+		{name: "negative square root", operation: "sqrt", a: -1, wantErr: ErrNegativeSquareRoot},
 	}
 
 	for _, test := range tests {

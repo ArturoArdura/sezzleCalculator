@@ -46,7 +46,7 @@ func TestCalculateHandlerErrors(t *testing.T) {
 		{name: "missing operand", method: http.MethodPost, path: "/api/calculate", body: `{"operation":"add","a":2}`, wantStatus: http.StatusBadRequest},
 		{name: "extra JSON value", method: http.MethodPost, path: "/api/calculate", body: `{"operation":"add","a":2,"b":3} {}`, wantStatus: http.StatusBadRequest},
 		{name: "division by zero", method: http.MethodPost, path: "/api/calculate", body: `{"operation":"divide","a":5,"b":0}`, wantStatus: http.StatusBadRequest},
-		{name: "unknown operation", method: http.MethodPost, path: "/api/calculate", body: `{"operation":"power","a":2,"b":3}`, wantStatus: http.StatusBadRequest},
+		{name: "unknown operation", method: http.MethodPost, path: "/api/calculate", body: `{"operation":"modulo","a":5,"b":2}`, wantStatus: http.StatusBadRequest},
 	}
 
 	for _, test := range tests {

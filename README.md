@@ -5,6 +5,7 @@ Calcubichito is a small full-stack calculator with a cartoon-inspired React inte
 ## Features
 
 - Addition, subtraction, multiplication, and division.
+- Exponentiation, square root, and percentage calculations.
 - Decimal and negative number input.
 - Division-by-zero and invalid-request handling.
 - Responsive layout with CSS-only interaction animations.
@@ -73,7 +74,17 @@ Request JSON:
 }
 ```
 
-Supported operation values are `add`, `subtract`, `multiply`, and `divide`.
+Supported operation values are `add`, `subtract`, `multiply`, `divide`, `power`, `sqrt`, and `percentage`. Square root accepts only `a`; the other operations accept `a` and `b`.
+
+Examples:
+
+```sh
+curl -X POST http://localhost:8080/api/calculate -H "Content-Type: application/json" -d '{"operation":"power","a":2,"b":3}'
+curl -X POST http://localhost:8080/api/calculate -H "Content-Type: application/json" -d '{"operation":"sqrt","a":81}'
+curl -X POST http://localhost:8080/api/calculate -H "Content-Type: application/json" -d '{"operation":"percentage","a":200,"b":15}'
+```
+
+Percentage means `a × b / 100` (for example, 15 percent of 200 is 30). Square root rejects negative inputs.
 
 Example with curl:
 
@@ -135,7 +146,7 @@ Frontend unit tests and a combined frontend/backend coverage report are not conf
 - React with TypeScript and Vite provides a small, typed frontend toolchain.
 - Go's standard library (`net/http`, `encoding/json`, and `testing`) keeps the API dependency-free.
 - The API uses one `POST /api/calculate` endpoint with an operation name and two numeric operands.
-- Basic arithmetic is the required scope. Exponentiation, square root, and percentage are not implemented.
+- Percentage is defined as a percent of the first operand: `a × b / 100`.
 - The API accepts finite floating-point values and rejects division by zero. JSON numbers are represented as Go `float64`; results that overflow to infinity are rejected.
 - CSS is handwritten, with reduced-motion support and responsive layout. No animation or component library is required at runtime.
 - Docker deployment is not included.

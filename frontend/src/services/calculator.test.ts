@@ -4,7 +4,7 @@ import { calculate, type Operation } from "./calculator";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("calculate", () => {
-  it.each<Operation>(["add", "subtract", "multiply", "divide"])(
+  it.each<Operation>(["add", "subtract", "multiply", "divide", "power", "percentage"])(
     "sends the %s operation and returns the API result",
     async (operation) => {
       const fetchMock = vi.fn().mockResolvedValue({
@@ -21,6 +21,19 @@ describe("calculate", () => {
       });
     },
   );
+
+  it("omits the second operand for square root", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ result: 3 }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(calculate("sqrt", 9, 0)).resolves.toBe(3);
+    expect(fetchMock.mock.calls[0][1]?.body).toBe(
+      JSON.stringify({ operation: "sqrt", a: 9 }),
+    );
+  });
 
   it("uses the API error message for unsuccessful responses", async () => {
     vi.stubGlobal(

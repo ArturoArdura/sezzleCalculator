@@ -5,6 +5,7 @@ import { calculate, type Operation } from "./services/calculator";
 const keys = [
   { label: "AC", kind: "utility" },
   { label: "+/−", kind: "utility" },
+  { label: "√", kind: "operator" },
   { label: "÷", kind: "operator" },
 
   { label: "7", kind: "number" },
@@ -24,6 +25,8 @@ const keys = [
 
   { label: "0", kind: "number" },
   { label: ".", kind: "number" },
+  { label: "xʸ", kind: "operator" },
+  { label: "%", kind: "operator" },
   { label: "=", kind: "equals" },
 ];
 
@@ -32,6 +35,8 @@ const operationByKey: Record<string, Operation> = {
   "−": "subtract",
   "×": "multiply",
   "÷": "divide",
+  "xʸ": "power",
+  "%": "percentage",
 };
 
 const symbolByOperation: Record<Operation, string> = {
@@ -39,6 +44,9 @@ const symbolByOperation: Record<Operation, string> = {
   subtract: "−",
   multiply: "×",
   divide: "÷",
+  power: "^",
+  percentage: "%",
+  sqrt: "√",
 };
 
 function formatNumber(value: number) {
@@ -136,6 +144,19 @@ function App() {
         setExpression(
           `${formatNumber(firstOperand)} ${symbolByOperation[operator]} ${display} = ${formattedResult} ${key}`,
         );
+      }
+      return;
+    }
+
+    if (key === "√") {
+      const value = Number(display);
+      const result = await runCalculation("sqrt", value, 0);
+      if (result !== null) {
+        setExpression(`√${display} =`);
+        setDisplay(formatNumber(result));
+        setFirstOperand(null);
+        setOperator(null);
+        setIsStartingNewNumber(true);
       }
       return;
     }

@@ -58,9 +58,13 @@ func handleCalculate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if request.Operation == "" || request.A == nil || request.B == nil {
-		writeJSON(w, http.StatusBadRequest, errorResponse{Error: "operation, a, and b are required"})
+	if request.Operation == "" || request.A == nil || (request.Operation != "sqrt" && request.B == nil) {
+		writeJSON(w, http.StatusBadRequest, errorResponse{Error: "operation and required operands are required"})
 		return
+	}
+	if request.B == nil {
+		zero := 0.0
+		request.B = &zero
 	}
 
 	result, err := calculator.Calculate(request.Operation, *request.A, *request.B)
