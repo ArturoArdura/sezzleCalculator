@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { calculate, type Operation } from "./services/calculator";
 
 const keys = [
   { label: "AC", kind: "utility" },
@@ -25,34 +26,174 @@ const keys = [
   { label: "=", kind: "equals" },
 ];
 
+const operationByKey: Record<string, Operation> = {
+  "+": "add",
+  "−": "subtract",
+  "×": "multiply",
+  "÷": "divide",
+};
+
+const symbolByOperation: Record<Operation, string> = {
+  add: "+",
+  subtract: "−",
+  multiply: "×",
+  divide: "÷",
+};
+
+function formatNumber(value: number) {
+  return Number(value.toPrecision(12)).toString();
+}
+
+function getErrorMessage(message: string) {
+  if (message === "division by zero") {
+    return "No se puede dividir entre cero.";
+  }
+  if (message === "unknown operation") {
+    return "No reconocemos esa operación.";
+  }
+  if (message === "numbers and results must be finite") {
+    return "El resultado está fuera del rango permitido.";
+  }
+  return "No se pudo conectar con la calculadora. Revisa que la API esté activa.";
+}
+
 function App() {
   const [display, setDisplay] = useState("0");
+  const [firstOperand, setFirstOperand] = useState<number | null>(null);
+  const [operator, setOperator] = useState<Operation | null>(null);
+  const [expression, setExpression] = useState("¡Listo para calcular!");
+  const [isStartingNewNumber, setIsStartingNewNumber] = useState(false);
+  const [isCalculating, setIsCalculating] = useState(false);
+  const [error, setError] = useState("");
 
-  function handleKeyPress(key: string) {
+  function clearCalculator() {
+    setDisplay("0");
+    setFirstOperand(null);
+    setOperator(null);
+    setExpression("¡Listo para calcular!");
+    setIsStartingNewNumber(false);
+    setError("");
+  }
+
+  async function runCalculation(
+    selectedOperation: Operation,
+    a: number,
+    b: number,
+  ) {
+    setIsCalculating(true);
+    setError("");
+
+    try {
+      return await calculate(selectedOperation, a, b);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "";
+      setError(getErrorMessage(message));
+      return null;
+    } finally {
+      setIsCalculating(false);
+    }
+  }
+
+  async function handleKeyPress(key: string) {
+    if (isCalculating) return;
+
     if (key === "AC") {
-      setDisplay("0");
+      clearCalculator();
       return;
     }
 
+    if (key in operationByKey) {
+      const nextOperator = operationByKey[key];
+      setError("");
+
+      if (firstOperand === null) {
+        const value = Number(display);
+        setFirstOperand(value);
+        setOperator(nextOperator);
+        setExpression(`${display} ${key}`);
+        setDisplay("0");
+        setIsStartingNewNumber(true);
+        return;
+      }
+
+      if (isStartingNewNumber) {
+        setOperator(nextOperator);
+        setExpression(`${formatNumber(firstOperand)} ${key}`);
+        return;
+      }
+
+      if (operator) {
+        const secondOperand = Number(display);
+        const result = await runCalculation(operator, firstOperand, secondOperand);
+        if (result === null) return;
+
+        const formattedResult = formatNumber(result);
+        setFirstOperand(result);
+        setOperator(nextOperator);
+        setDisplay("0");
+        setIsStartingNewNumber(true);
+        setExpression(
+          `${formatNumber(firstOperand)} ${symbolByOperation[operator]} ${display} = ${formattedResult} ${key}`,
+        );
+      }
+      return;
+    }
+
+    if (key === "=") {
+      if (firstOperand === null || operator === null || isStartingNewNumber) return;
+
+      const secondOperand = Number(display);
+      const result = await runCalculation(operator, firstOperand, secondOperand);
+      if (result === null) return;
+
+      setExpression(
+        `${formatNumber(firstOperand)} ${symbolByOperation[operator]} ${display} =`,
+      );
+      setDisplay(formatNumber(result));
+      setFirstOperand(null);
+      setOperator(null);
+      setIsStartingNewNumber(true);
+      return;
+    }
+
+    setError("");
+
     if (key === "+/−") {
-      setDisplay((current) => {
-        if (current === "0") return current;
-        return current.startsWith("-") ? current.slice(1) : `-${current}`;
-      });
+      if (isStartingNewNumber) {
+        setDisplay("-0");
+        setIsStartingNewNumber(false);
+        return;
+      }
+
+      setDisplay((current) =>
+        current.startsWith("-") ? current.slice(1) : `-${current}`,
+      );
       return;
     }
 
     if (key === ".") {
-      setDisplay((current) =>
-        current.includes(".") ? current : `${current}.`,
-      );
+      if (isStartingNewNumber) {
+        setDisplay("0.");
+        setIsStartingNewNumber(false);
+      } else {
+        setDisplay((current) =>
+          current.includes(".") ? current : `${current}.`,
+        );
+      }
       return;
     }
 
     if (!/^\d$/.test(key)) return;
 
+    if (isStartingNewNumber) {
+      setDisplay(key);
+      setIsStartingNewNumber(false);
+      return;
+    }
+
     setDisplay((current) => {
       if (current === "0") return key;
+      if (current === "-0") return `-${key}`;
       if (current.replace("-", "").length >= 12) return current;
       return current + key;
     });
@@ -60,7 +201,11 @@ function App() {
 
   return (
     <main className="page">
-      <section className="calculator" aria-label="Calculadora">
+      <section
+        className="calculator"
+        aria-label="Calculadora"
+        aria-busy={isCalculating}
+      >
         <header className="calculator__header">
           <span className="calculator__mascot" aria-hidden="true">
             ✨
@@ -72,10 +217,15 @@ function App() {
         </header>
 
         <section className="calculator__display" aria-label="Pantalla">
-          <p className="calculator__expression">¡Listo para calcular!</p>
+          <p className="calculator__expression">{expression}</p>
           <output className="calculator__result" aria-live="polite">
-            {display}
+            {isCalculating ? "Calculando…" : display}
           </output>
+          {error && (
+            <p className="calculator__error" role="alert">
+              {error}
+            </p>
+          )}
         </section>
 
         <div className="calculator__keys" aria-label="Teclado">
@@ -84,8 +234,9 @@ function App() {
               className={`key key--${key.kind}`}
               key={key.label}
               type="button"
-              aria-label={key.label}
-              onClick={() => handleKeyPress(key.label)}
+              aria-label={key.label === "+/−" ? "Cambiar signo" : key.label}
+              disabled={isCalculating}
+              onClick={() => void handleKeyPress(key.label)}
             >
               {key.label}
             </button>
