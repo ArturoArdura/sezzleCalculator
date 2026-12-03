@@ -53,6 +53,17 @@ button {
   animation: calculator-pop 550ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
 }
 
+.calculator__clear-pulse {
+  position: absolute;
+  z-index: 2;
+  inset: -8px;
+  border: 4px solid #b89be9;
+  border-radius: 38px;
+  box-shadow: 0 0 0 0 #b89be966;
+  pointer-events: none;
+  animation: clear-ring 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 .calculator__header {
   display: flex;
   align-items: center;
@@ -67,6 +78,11 @@ button {
   flex: 0 0 auto;
   object-fit: contain;
   animation: mascot-float 2.6s ease-in-out infinite;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1.3);
+}
+
+.calculator__mascot:hover {
+  animation: mascot-boop 420ms cubic-bezier(0.2, 0.8, 0.2, 1.3);
 }
 
 .calculator__eyebrow {
@@ -122,6 +138,7 @@ button {
   line-height: 1.1;
   text-overflow: ellipsis;
   white-space: nowrap;
+  animation: result-change 220ms cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
 }
 
 .calculator__error {
@@ -140,6 +157,8 @@ button {
 }
 
 .key {
+  position: relative;
+  overflow: hidden;
   min-width: 0;
   min-height: 61px;
   border: 2px solid var(--ink);
@@ -155,6 +174,20 @@ button {
     box-shadow 140ms ease,
     filter 140ms ease;
   -webkit-tap-highlight-color: transparent;
+}
+
+.key::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffffa8;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
 }
 
 .key:first-child {
@@ -191,6 +224,18 @@ button {
   transform: translateY(4px) scale(0.98);
   box-shadow: 0 1px 0 var(--ink);
 }
+
+.key:active:not(:disabled)::after {
+  animation: key-ripple 420ms ease-out;
+}
+
+.calculator__keys .key {
+  animation: key-enter 380ms cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
+}
+
+.calculator__keys .key:nth-child(4n + 2) { animation-delay: 35ms; }
+.calculator__keys .key:nth-child(4n + 3) { animation-delay: 70ms; }
+.calculator__keys .key:nth-child(4n + 4) { animation-delay: 105ms; }
 
 .key:focus-visible {
   outline: 4px solid #7b61b4;
@@ -230,6 +275,33 @@ button {
   50% {
     transform: translateY(-4px) rotate(4deg);
   }
+}
+
+@keyframes key-ripple {
+  0% { opacity: 0.65; transform: translate(-50%, -50%) scale(0); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(14); }
+}
+
+@keyframes key-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mascot-boop {
+  0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
+  45% { transform: translateY(-7px) rotate(10deg) scale(1.12); }
+  75% { transform: translateY(-2px) rotate(-6deg) scale(0.98); }
+}
+
+@keyframes result-change {
+  from { opacity: 0.35; transform: translateY(5px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes clear-ring {
+  0% { opacity: 0; transform: scale(0.985); box-shadow: 0 0 0 0 #b89be966; }
+  24% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.035); box-shadow: 0 0 0 13px #b89be900; }
 }
 
 @media (max-width: 380px) {

@@ -25,7 +25,7 @@ export async function calculate(
     headers: {
       "Content-Type": "application/json",
     },
-        body: JSON.stringify(operation === "sqrt" ? { operation, a } : { operation, a, b }),
+      body: JSON.stringify({ operation, a, b }),
   });
 
   const payload = (await response.json()) as CalculateResponse & ErrorResponse;

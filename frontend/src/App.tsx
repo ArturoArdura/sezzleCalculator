@@ -63,6 +63,9 @@ function getErrorMessage(message: string) {
   if (message === "numbers and results must be finite") {
     return "El resultado está fuera del rango permitido.";
   }
+  if (message === "square root of a negative number") {
+    return "No se puede calcular la raíz cuadrada de un número negativo.";
+  }
   return "No se pudo conectar con la calculadora. Revisa que la API esté activa.";
 }
 
@@ -74,8 +77,11 @@ function App() {
   const [isStartingNewNumber, setIsStartingNewNumber] = useState(false);
   const [isCalculating, setIsCalculating] = useState(false);
   const [error, setError] = useState("");
+  const [clearPulse, setClearPulse] = useState(false);
 
   function clearCalculator() {
+    setClearPulse(false);
+    requestAnimationFrame(() => setClearPulse(true));
     setDisplay("0");
     setFirstOperand(null);
     setOperator(null);
@@ -228,6 +234,13 @@ function App() {
         aria-label="Calculadora"
         aria-busy={isCalculating}
       >
+        {clearPulse && (
+          <span
+            className="calculator__clear-pulse"
+            aria-hidden="true"
+            onAnimationEnd={() => setClearPulse(false)}
+          />
+        )}
         <header className="calculator__header">
           <img
             className="calculator__mascot"
@@ -246,7 +259,7 @@ function App() {
               {isCalculating ? "Calculando…" : expression}
             </p>
           )}
-          <output className="calculator__result" aria-live="polite">
+          <output key={display} className="calculator__result" aria-live="polite">
             {display}
           </output>
           {error && (

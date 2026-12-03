@@ -22,7 +22,7 @@ describe("calculate", () => {
     },
   );
 
-  it("omits the second operand for square root", async () => {
+  it("sends the second operand for square root", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ result: 3 }),
@@ -31,7 +31,7 @@ describe("calculate", () => {
 
     await expect(calculate("sqrt", 9, 0)).resolves.toBe(3);
     expect(fetchMock.mock.calls[0][1]?.body).toBe(
-      JSON.stringify({ operation: "sqrt", a: 9 }),
+      JSON.stringify({ operation: "sqrt", a: 9, b: 0 }),
     );
   });
 
