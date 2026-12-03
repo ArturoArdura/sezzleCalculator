@@ -73,8 +73,8 @@ button {
 
 .calculator__mascot {
   display: block;
-  width: 66px;
-  height: 66px;
+  width: 82px;
+  height: 82px;
   flex: 0 0 auto;
   object-fit: contain;
   animation: mascot-float 2.6s ease-in-out infinite;
