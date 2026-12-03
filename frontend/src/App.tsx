@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CyborgGuide } from "./CyborgGuide";
 import { calculate, type Operation } from "./services/calculator";
 
@@ -69,6 +69,27 @@ function getErrorMessage(message: string) {
   return "No se pudo conectar con la calculadora. Revisa que la API esté activa.";
 }
 
+const dialogue = {
+  greeting: ["Systems online. Give me a number.", "There you are. Pick a number.", "I've warmed up the circuits. Your move."],
+  AC: ["Clean slate. What's first?", "Gone. Our little secret.", "Back to zero. I like a fresh start."],
+  "÷": ["What are we dividing by?", "Time to split it. Give me the divisor.", "I'll cut it down to size. By how much?"],
+  "×": ["How many times over?", "Let's multiply. What's the other number?", "Making copies? Give me the multiplier."],
+  "+": ["What are we adding?", "Room for one more. How much?", "I'll keep the total. Give me the next number."],
+  "−": ["How much should I take away?", "Time for a little subtraction. How much?", "What are we knocking off the total?"],
+  "xʸ": ["To what power?", "Give me the exponent.", "How high a power are we talking?"],
+  "%": ["What percentage do you want?", "Name your cut. What percent?", "I'll take a slice. Give me the percentage."],
+  "√": ["There's your square root.", "Root extracted. Take a look.", "Got to the root of it."],
+  "+/−": ["Sign flipped.", "Switched sides.", "A change of sign. How rebellious."],
+  "=": ["A little early for the grand reveal.", "Finish the operation and I'll give you the answer.", "I'm missing part of the calculation."],
+  error: ["That didn't work. Check the display.", "A snag. The display has the details.", "Hold it. Take a look at the error."],
+  success: ["There it is. {result}.", "{result}. Just as I calculated.", "The numbers have spoken. {result}.", "My verdict? {result}."],
+  firstNumber: ["Pick an operation when you're ready.", "Add, subtract… your call.", "What shall we do with that number?"],
+  nextNumber: ["Hit equals when you're ready.", "Ready for the verdict? Press equals.", "Equals will finish the job."],
+  processing: ["Thinking.", "Give me a moment.", "Running the numbers."],
+};
+
+type Cue = keyof typeof dialogue;
+
 function App() {
   const [display, setDisplay] = useState("0");
   const [firstOperand, setFirstOperand] = useState<number | null>(null);
@@ -79,10 +100,28 @@ function App() {
   const [error, setError] = useState("");
   const [clearPulse, setClearPulse] = useState(false);
 
-  const [guide, setGuide] = useState({ action: "", sequence: 0 });
+  const lastChoice = useRef(new Map<Cue, number>());
+  const [processingLine, setProcessingLine] = useState("");
+  const [guide, setGuide] = useState(() => ({
+    action: "", sequence: 0, cue: "greeting" as Cue,
+    line: dialogue.greeting[Math.floor(Math.random() * dialogue.greeting.length)],
+  }));
+
+  function chooseLine(cue: Cue) {
+    const options = dialogue[cue];
+    const last = lastChoice.current.get(cue);
+    const offset = Math.floor(Math.random() * (options.length - (last === undefined ? 0 : 1)));
+    const index = last === undefined ? offset : (last + 1 + offset) % options.length;
+    lastChoice.current.set(cue, index);
+    return options[index];
+  }
 
   function reactTo(action: string) {
-    setGuide(previous => ({ action, sequence: previous.sequence + 1 }));
+    const enteringNumber = /^[0-9.]$/.test(action);
+    const cue = enteringNumber ? (operator ? "nextNumber" : "firstNumber") : action as Cue;
+    // Let the guide finish the prompt while the user types the rest of a number.
+    const line = enteringNumber && guide.cue === cue ? guide.line : chooseLine(cue);
+    setGuide(previous => ({ action, cue, line, sequence: previous.sequence + 1 }));
   }
 
   function clearCalculator() {
@@ -101,6 +140,7 @@ function App() {
     a: number,
     b: number,
   ) {
+    setProcessingLine(chooseLine("processing"));
     setIsCalculating(true);
     setError("");
 
@@ -236,23 +276,7 @@ function App() {
     });
   }
 
-  const lines: Record<string, string> = {
-    "": "Systems online. Give me a number.",
-    AC: "Memory cleared. Start with a number.",
-    "÷": "Division protocol. Enter the divisor.",
-    "×": "Give me the multiplier.",
-    "+": "Enter the number to add.",
-    "−": "Enter the number to subtract.",
-    "xʸ": "Enter the exponent.",
-    "%": "Enter the percentage.",
-    "√": "Square root extracted. Check the display.",
-    "+/−": "Sign reversed.",
-    error: "Calculation failed. Check the display.",
-    success: `Result confirmed. ${display}.`,
-    "=": "I need a complete operation.",
-  };
-  const line = isCalculating ? "Processing." : lines[guide.action] ??
-    (operator ? "Press equals when you're ready." : "Choose an operation when you're ready.");
+  const line = isCalculating ? processingLine : guide.line.replace("{result}", display);
 
   return (
     <main className="page">
