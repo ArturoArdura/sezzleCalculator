@@ -1,5 +1,5 @@
 import { useState } from "react";
-import calculatorMascot from "./assets/calculator-watercolor.png";
+import { CyborgGuide } from "./CyborgGuide";
 import { calculate, type Operation } from "./services/calculator";
 
 const keys = [
@@ -79,6 +79,12 @@ function App() {
   const [error, setError] = useState("");
   const [clearPulse, setClearPulse] = useState(false);
 
+  const [guide, setGuide] = useState({ action: "", sequence: 0 });
+
+  function reactTo(action: string) {
+    setGuide(previous => ({ action, sequence: previous.sequence + 1 }));
+  }
+
   function clearCalculator() {
     setClearPulse(false);
     requestAnimationFrame(() => setClearPulse(true));
@@ -103,6 +109,7 @@ function App() {
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "";
       setError(getErrorMessage(message));
+      reactTo("error");
       return null;
     } finally {
       setIsCalculating(false);
@@ -111,6 +118,7 @@ function App() {
 
   async function handleKeyPress(key: string) {
     if (isCalculating) return;
+    reactTo(key);
 
     if (key === "AC") {
       clearCalculator();
@@ -174,6 +182,7 @@ function App() {
       const result = await runCalculation(operator, firstOperand, secondOperand);
       if (result === null) return;
 
+      reactTo("success");
       setExpression(
         `${formatNumber(firstOperand)} ${symbolByOperation[operator]} ${display} =`,
       );
@@ -227,66 +236,81 @@ function App() {
     });
   }
 
+  const lines: Record<string, string> = {
+    "": "Systems online. Give me a number.",
+    AC: "Memory cleared. Start with a number.",
+    "÷": "Division protocol. Enter the divisor.",
+    "×": "Give me the multiplier.",
+    "+": "Enter the number to add.",
+    "−": "Enter the number to subtract.",
+    "xʸ": "Enter the exponent.",
+    "%": "Enter the percentage.",
+    "√": "Square root extracted. Check the display.",
+    "+/−": "Sign reversed.",
+    error: "Calculation failed. Check the display.",
+    success: `Result confirmed. ${display}.`,
+    "=": "I need a complete operation.",
+  };
+  const line = isCalculating ? "Processing." : lines[guide.action] ??
+    (operator ? "Press equals when you're ready." : "Choose an operation when you're ready.");
+
   return (
     <main className="page">
-      <section
-        className="calculator"
-        aria-label="Calculadora"
-        aria-busy={isCalculating}
-      >
-        {clearPulse && (
-          <span
-            className="calculator__clear-pulse"
-            aria-hidden="true"
-            onAnimationEnd={() => setClearPulse(false)}
-          />
-        )}
-        <header className="calculator__header">
-          <img
-            className="calculator__mascot"
-            src={calculatorMascot}
-            alt=""
-            aria-hidden="true"
-          />
-          <div>
-            <h1>Calcubug</h1>
+      <div className="station">
+        <CyborgGuide {...guide} line={line} />
+        <section
+          className="calculator"
+          aria-label="Calculadora"
+          aria-busy={isCalculating}
+        >
+          {clearPulse && (
+            <span
+              className="calculator__clear-pulse"
+              aria-hidden="true"
+              onAnimationEnd={() => setClearPulse(false)}
+            />
+          )}
+          <header className="calculator__header">
+            <div>
+              <h1>Calcubug</h1>
+            </div>
+          </header>
+
+          <section className="calculator__display" aria-label="Pantalla">
+            {(isCalculating || expression) && (
+              <p className="calculator__expression">
+                {isCalculating ? "Calculando…" : expression}
+              </p>
+            )}
+            <output key={display} className="calculator__result" aria-live="polite">
+              {display}
+            </output>
+            {error && (
+              <p className="calculator__error" role="alert">
+                {error}
+              </p>
+            )}
+          </section>
+
+          <div className="calculator__keys" aria-label="Teclado">
+            {keys.map((key) => (
+              <button
+                className={`key key--${key.kind}`}
+                key={key.label}
+                type="button"
+                aria-label={key.label === "+/−" ? "Cambiar signo" : key.label}
+                disabled={isCalculating}
+                onClick={() => void handleKeyPress(key.label)}
+              >
+                {key.label}
+              </button>
+            ))}
           </div>
-        </header>
 
-        <section className="calculator__display" aria-label="Pantalla">
-          {(isCalculating || expression) && (
-            <p className="calculator__expression">
-              {isCalculating ? "Calculando…" : expression}
-            </p>
-          )}
-          <output key={display} className="calculator__result" aria-live="polite">
-            {display}
-          </output>
-          {error && (
-            <p className="calculator__error" role="alert">
-              {error}
-            </p>
-          )}
+          <footer className="calculator__footer">
+          </footer>
         </section>
-
-        <div className="calculator__keys" aria-label="Teclado">
-          {keys.map((key) => (
-            <button
-              className={`key key--${key.kind}`}
-              key={key.label}
-              type="button"
-              aria-label={key.label === "+/−" ? "Cambiar signo" : key.label}
-              disabled={isCalculating}
-              onClick={() => void handleKeyPress(key.label)}
-            >
-              {key.label}
-            </button>
-          ))}
-        </div>
-
-        <footer className="calculator__footer">
-        </footer>
-      </section>
+      </div>
     </main>
   );
 }
