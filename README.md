@@ -1,6 +1,6 @@
-# Calcubichito
+# Calcubug
 
-Calcubichito is a small full-stack calculator with a cartoon-inspired React interface and a Go REST API. The frontend sends arithmetic requests to the backend; the backend validates them, performs the calculation, and returns JSON.
+Calcubug is a small full-stack calculator with a cartoon-inspired React interface and a Go REST API. The frontend sends arithmetic requests to the backend; the backend validates them, performs the calculation, and returns JSON.
 
 ## Features
 

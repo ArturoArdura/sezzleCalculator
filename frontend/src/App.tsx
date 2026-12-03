@@ -236,7 +236,7 @@ function App() {
             aria-hidden="true"
           />
           <div>
-            <h1>Calcubichito</h1>
+            <h1>Calcubug</h1>
           </div>
         </header>
 
