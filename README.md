@@ -19,7 +19,7 @@ backend/
   internal/calculator/     Arithmetic operations and unit tests
   internal/httpapi/        REST endpoint and handler tests
 frontend/
-  src/components/          Reusable UI components
+  src/CyborgGuide.tsx       Animated calculator guide
   src/services/            Frontend API client
   src/styles/              Application styles
   src/App.tsx               Calculator interface and interaction state
@@ -141,14 +141,32 @@ go test -coverprofile=coverage.out ./...
 go tool cover -func=coverage.out
 ```
 
-The frontend currently has a TypeScript and production-build check:
+Run the frontend component and API client tests, then check TypeScript and build the production bundle:
 
 ```sh
 cd frontend
+npm test
 npm run build
 ```
 
-Frontend unit tests and a combined frontend/backend coverage report are not configured yet.
+### Coverage report
+
+| Scope | Statement coverage |
+| --- | ---: |
+| Go backend, including server startup | 85.9% |
+| Go arithmetic package | 100% |
+| Go HTTP handlers | 94.4% |
+| TypeScript frontend, including React components | 92.82% |
+| TypeScript API client | 100% |
+
+All 21 frontend tests passed. Ten exercise the API client and eleven exercise the React interface with a simulated backend. The component tests cover input, arithmetic requests, chained calculations, pending and error states, reset, and guide dialogue. The entry point in `main.tsx` is included in the measurement and has no direct test coverage.
+
+To reproduce the frontend report from `frontend/`:
+
+```sh
+npm ci
+npm run test:coverage
+```
 
 ## Design decisions and assumptions
 
@@ -161,3 +179,13 @@ Frontend unit tests and a combined frontend/backend coverage report are not conf
 - CSS is handwritten, with reduced-motion support and responsive layout. No animation or component library is required at runtime.
 - Docker Compose runs the Go API and Vite frontend as separate containers; Vite forwards API requests to the backend service over the Compose network.
 
+## How I use AI prompts
+
+I like using comparison tables when choosing an architecture. Seeing the trade-offs side by side helps me decide what fits a project this size. Here are examples of the kinds of prompts I use, translated from Spanish.
+
+| Goal | Example prompt |
+| --- | --- |
+| Understand the logic | “Walk me through what happens when I press equals, from the React button to the Go response. Why validate the operands in the API?” |
+| Choose an architecture | “Make me a comparison table for a single calculation endpoint versus one per operation. Compare testing, validation, and what I'd need to change to add square root. Which fits this calculator, and why?” |
+| Refine interactions | “Take inspiration from Animate UI. Give the keys a little spring when I press them and let the result settle into place. Keep the number easy to read.” |
+| Make design choices | “Look for design skills that could help with this interface. I want the robot, dialogue, and keypad to look good together. Which details help me use the calculator, and which can we remove?” |
