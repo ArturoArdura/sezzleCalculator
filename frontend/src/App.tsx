@@ -70,7 +70,7 @@ function App() {
   const [display, setDisplay] = useState("0");
   const [firstOperand, setFirstOperand] = useState<number | null>(null);
   const [operator, setOperator] = useState<Operation | null>(null);
-  const [expression, setExpression] = useState("¡Listo para calcular!");
+  const [expression, setExpression] = useState("");
   const [isStartingNewNumber, setIsStartingNewNumber] = useState(false);
   const [isCalculating, setIsCalculating] = useState(false);
   const [error, setError] = useState("");
@@ -79,7 +79,7 @@ function App() {
     setDisplay("0");
     setFirstOperand(null);
     setOperator(null);
-    setExpression("¡Listo para calcular!");
+    setExpression("");
     setIsStartingNewNumber(false);
     setError("");
   }
@@ -236,15 +236,16 @@ function App() {
             aria-hidden="true"
           />
           <div>
-            <p className="calculator__eyebrow">Una cuenta a la vez</p>
             <h1>Calcubichito</h1>
           </div>
         </header>
 
         <section className="calculator__display" aria-label="Pantalla">
-          <p className="calculator__expression">
-            {isCalculating ? "Calculando…" : expression}
-          </p>
+          {(isCalculating || expression) && (
+            <p className="calculator__expression">
+              {isCalculating ? "Calculando…" : expression}
+            </p>
+          )}
           <output className="calculator__result" aria-live="polite">
             {display}
           </output>
@@ -271,7 +272,6 @@ function App() {
         </div>
 
         <footer className="calculator__footer">
-          Hecha para cuentas pequeñas y grandes sonrisas
         </footer>
       </section>
     </main>
