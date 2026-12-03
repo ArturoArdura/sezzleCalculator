@@ -206,17 +206,20 @@ function App() {
       const value = Number(display);
       const result = await runCalculation("sqrt", value, 0);
       if (result !== null) {
+        const formattedResult = formatNumber(result);
         setExpression(`√${display} =`);
-        setDisplay(formatNumber(result));
-        setFirstOperand(null);
-        setOperator(null);
+        setDisplay(formattedResult);
         setIsStartingNewNumber(true);
+        if (firstOperand === null || operator === null) {
+          setFirstOperand(null);
+          setOperator(null);
+        }
       }
       return;
     }
 
     if (key === "=") {
-      if (firstOperand === null || operator === null || isStartingNewNumber) return;
+      if (firstOperand === null || operator === null || (isStartingNewNumber && display === "0")) return;
 
       const secondOperand = Number(display);
       const result = await runCalculation(operator, firstOperand, secondOperand);

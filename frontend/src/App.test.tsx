@@ -92,3 +92,15 @@ it("varies repeated guide prompts and respects the voice toggle", () => {
   press("Voice on", "7");
   expect(speak).not.toHaveBeenCalled();
 });
+
+it("keeps a pending operation after taking the square root of its second operand", async () => {
+  api.mockResolvedValueOnce(3).mockResolvedValueOnce(5);
+  render(<App />);
+  press("2", "+", "9", "√");
+  expect(api).toHaveBeenCalledWith("sqrt", 9, 0);
+  await screen.findByText("3", { selector: "output" });
+  expect(screen.getByText("√9 =").textContent).toBe("√9 =");
+  press("=");
+  await screen.findByText("5", { selector: "output" });
+  expect(api.mock.calls).toEqual([["sqrt", 9, 0], ["add", 2, 3]]);
+});
