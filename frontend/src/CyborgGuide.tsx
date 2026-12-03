@@ -33,10 +33,13 @@ export function CyborgGuide({ action, sequence, line }: Props) {
         <pattern id="buttons" width="13" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="7" rx="2" fill="#85949b" stroke="#121a21"/><path d="M2 2h5" stroke="#dce5e6"/></pattern>
       </defs>
       <ellipse cx="80" cy="167" rx="42" ry="4" fill="#8dc8c5" opacity=".23"/>
-      <g className="cyborg__idle">
+      <g>
+        <g fill="url(#steel)" stroke="#151e23" strokeWidth="3" strokeLinejoin="round">
+          <path className="cyborg__leg" d="m49 137-4 20-13 4-2 6h33l4-28z"/>
+          <path className="cyborg__leg cyborg__leg--right" d="m90 137 4 25 4 5h28l-3-8-13-5-3-18z"/>
+        </g>
         <g key={sequence} data-action={action} className="cyborg__reaction" stroke="#151e23" strokeWidth="3" strokeLinejoin="round">
           <g fill="url(#steel)">
-            <path d="m49 137-4 20-13 4-2 6h33l4-28zm41 0 4 25 4 5h28l-3-8-13-5-3-18z"/>
             <path d="m37 84-14 9-8 24 8 8 11-6-4-7 7-13 9-3z"/>
             <circle cx="25" cy="98" r="7"/>
             <path d="m35 80 76-3 6 13-7 48-14 9-51-2-12-11z"/>
@@ -46,10 +49,12 @@ export function CyborgGuide({ action, sequence, line }: Props) {
           <g className="cyborg__head" fill="url(#steel)">
             <path d="m31 28 12-14 57-3 16 11 4 47-13 17-20 8-33-4-19-16z"/>
             <path d="m37 36 29 3 12 7 28-15 4 22-23 12-18-6-13 3-18-9z" fill="url(#glass)"/>
-            <path d="m41 41 21 5-5 5-15-3z" fill="#93c4bf" stroke="none"/>
+            <path className="cyborg__gaze" d="m41 41 21 5-5 5-15-3z" fill="#93c4bf" stroke="none"/>
             <circle cx="93" cy="47" r="10" fill="#5f161d"/>
-            <circle className="cyborg__eye" cx="93" cy="47" r="6" fill="#ff403c" stroke="#ff8273"/>
-            <circle cx="94" cy="45" r="2" fill="#fff6d8" stroke="none"/>
+            <g className="cyborg__gaze">
+              <circle className="cyborg__eye" cx="93" cy="47" r="6" fill="#ff403c" stroke="#ff8273"/>
+              <circle cx="94" cy="45" r="2" fill="#fff6d8" stroke="none"/>
+            </g>
             <path d="m45 20 26 3 6 8 25-12m-32 39-5 11 12-1" fill="none"/>
             <g className="cyborg__jaw">
               <path d="m48 66 15 5 21-1 15-8-4 16-12 7-25-1-9-7z"/>
